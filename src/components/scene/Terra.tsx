@@ -105,6 +105,7 @@ export function Terra({ atual, completo, parado }: Props) {
       ponto.copy(JERUSALEM).applyAxisAngle(THREE.Object3D.DEFAULT_UP, g.rotation.y);
       const deFrente = ponto.z > 0.55;
       rotulo.current.style.opacity = a.focoJerusalem && deFrente && a.terra > 0.5 ? '1' : '0';
+      rotulo.current.classList.toggle('esquerda', a.lateral > 0.5);
     }
   });
 
