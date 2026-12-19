@@ -24,12 +24,17 @@ vazia.needsUpdate = true;
 type Props = { atual: React.RefObject<Atual>; completo: boolean; parado: boolean };
 
 export function Terra({ atual, completo, parado }: Props) {
+  // Nuvens desligadas: public/textures/clouds-2k.jpg está danificado (quase todo branco, sem o
+  // canal de transparência original) e cobria o globo inteiro, deixando a Terra com cara de gelo.
+  // Para religar, troque o arquivo por um mapa de nuvens válido (nuvem clara, céu limpo escuro)
+  // e volte NUVENS para true.
+  const NUVENS = false;
   const arquivos = completo
-    ? ['/textures/earth-day-4k.jpg', '/textures/earth-night-4k.jpg', '/textures/clouds-2k.jpg', '/textures/water-1k.png']
+    ? ['/textures/earth-day-4k.jpg', '/textures/earth-night-4k.jpg', '/textures/water-1k.png', ...(NUVENS ? ['/textures/clouds-2k.jpg'] : [])]
     : ['/textures/earth-day-2k.jpg', '/textures/earth-night-2k.jpg'];
   const tex = useTexture(arquivos);
 
-  const [dia, noite, nuvens, agua] = tex;
+  const [dia, noite, agua, nuvens] = tex;
   useMemo(() => {
     dia.colorSpace = THREE.SRGBColorSpace;
     noite.colorSpace = THREE.SRGBColorSpace;
