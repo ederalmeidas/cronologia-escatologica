@@ -5,9 +5,21 @@ import * as THREE from 'three';
 import type { Atual } from './tipos';
 
 const RAIO = 1.55;
-/** Os 11 eventos ficam num arco da frente da órbita, da esquerda para a direita. */
-const angulos = Array.from({ length: 11 }, (_, i) => THREE.MathUtils.degToRad(168 - i * 15.6));
+/**
+ * Os 11 eventos ficam num arco da frente da órbita, da esquerda para a direita, em 9 posições:
+ * 03, 04 e 05 são simultâneos e dividem a mesma posição. 03 e 04 (no céu) ficam um pouco acima
+ * do anel, lado a lado; 05 (na Terra) fica no anel. Nunca devem parecer uma sequência.
+ */
+const POSICAO = [0, 1, 2, 2, 2, 3, 4, 5, 6, 7, 8];
+const SIMULTANEOS = [2, 3, 4];
+const DESLOCAR: Record<number, [number, number]> = { 2: [-0.07, 0.16], 3: [0.07, 0.16] };
 const ponto = (ang: number) => new THREE.Vector3(Math.cos(ang) * RAIO, 0, Math.sin(ang) * RAIO);
+const posicaoDo = (i: number) => {
+  const p = ponto(THREE.MathUtils.degToRad(168 - POSICAO[i] * 19.5));
+  const d = DESLOCAR[i];
+  if (d) { p.x += d[0]; p.y += d[1]; }
+  return p;
+};
 
 type Props = { atual: React.RefObject<Atual> };
 
@@ -20,19 +32,22 @@ export function Orbita({ atual }: Props) {
     () => Array.from({ length: 129 }, (_, i) => ponto((i / 128) * Math.PI * 2)),
     [],
   );
-  const posicoes = useMemo(() => angulos.map(ponto), []);
+  const posicoes = useMemo(() => POSICAO.map((_, i) => posicaoDo(i)), []);
 
   useFrame((estado, dt) => {
     const a = atual.current;
     if (!a || !grupo.current) return;
     grupo.current.visible = a.orbita > 0.02;
     const ativo = (a.evento ?? 0) - 1;
+    const noGrupo = SIMULTANEOS.includes(ativo);
     bolas.current.forEach((m, i) => {
       if (!m) return;
       const mat = m.material as THREE.MeshBasicMaterial;
-      const alvo = i === ativo ? 2.2 : 1;
+      // Nos eventos simultâneos, os três acendem e crescem juntos.
+      const destacado = i === ativo || (noGrupo && SIMULTANEOS.includes(i));
+      const alvo = destacado ? 2.2 : 1;
       m.scale.setScalar(THREE.MathUtils.damp(m.scale.x, alvo, 6, dt));
-      mat.color.set(i <= ativo ? '#ffffff' : '#3a4558');
+      mat.color.set(i <= ativo || destacado ? '#ffffff' : '#3a4558');
       mat.opacity = a.orbita;
     });
     if (halo.current) {

@@ -37,7 +37,8 @@ export const estados: Record<string, Estado> = {
   volta: { ...base, camY: 0.7, camZ: 4.9, ceu: 0.8, abismo: 0.6, descer: 1, focoJerusalem: true },
   milenio: { ...base, ceu: 0.4, abismo: 0.45, tinta: [1, 0.85, 0.5], tintaQtd: 0.3, focoJerusalem: true },
   rebeliao: { ...base, camY: -0.5, abismo: 0.85, tinta: [1, 0.3, 0.15], tintaQtd: 0.4 },
-  trono: { ...base, camY: -0.3, camZ: 5.2, lateral: false, terra: 0, ceu: 0, abismo: 1, trono: 1, orbita: 0 },
+  // Fora das camadas (Ap 20:11): só o brilho do trono; o abismo aparece fraco, como destino (lago de fogo).
+  trono: { ...base, camY: -0.3, camZ: 5.2, lateral: false, terra: 0, ceu: 0, abismo: 0.3, trono: 1, orbita: 0 },
   eterno: { ...base, camZ: 5, ceu: 1, abismo: 0, tinta: [1, 0.92, 0.7], tintaQtd: 0.18, orbita: 0.4 },
 };
 

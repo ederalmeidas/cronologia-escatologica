@@ -18,7 +18,7 @@ const camadasDaCena: Record<string, string> = {
   volta: 'ceu,terra,abismo',
   milenio: 'terra,abismo',
   rebeliao: 'terra,abismo',
-  trono: 'abismo',
+  trono: 'fora',
   eterno: 'ceu,terra',
 };
 
@@ -44,6 +44,7 @@ const descricao =
     <li data-camada="ceu">+1 Céu</li>
     <li data-camada="terra" data-ativa="true">0 Terra</li>
     <li data-camada="abismo">−1 Abismo</li>
+    <li data-camada="fora" class="fora">Fora das camadas<small>Ap 20:11 · céu e terra fugiram</small></li>
   </ol>
 
   <p class="progresso mono" aria-live="polite"><span data-progresso>Início</span></p>
@@ -97,6 +98,7 @@ const descricao =
             class="tela simultaneo capitulo"
             data-cena="sete-anos"
             data-camadas={camadasDaCena['sete-anos']}
+            data-evento="5"
             data-rotulo={rotulo}
             aria-labelledby="cap-3"
           >
@@ -106,11 +108,11 @@ const descricao =
                 <h2 id="cap-3">{cap.titulo}</h2>
                 <p class="sub">Estes três acontecimentos são simultâneos, em lugares diferentes.</p>
               </div>
-              <div class="coluna">
+              <div class="coluna ceu">
                 <span class="mono coluna-rotulo ceu">+1 No céu</span>
                 {ceu.map((e) => <EventoCard evento={e} />)}
               </div>
-              <div class="coluna">
+              <div class="coluna terra">
                 <span class="mono coluna-rotulo terra">0 Na Terra · ao mesmo tempo</span>
                 {terra.map((e) => <EventoCard evento={e} />)}
               </div>
@@ -162,24 +164,24 @@ const descricao =
             <tbody>
               <tr>
                 <th scope="row">Tribunal de Cristo</th>
-                <td>Os salvos</td>
-                <td>No céu, depois do arrebatamento, durante a Grande Tribulação na Terra</td>
-                <td>Avaliar a caminhada e as obras. Não decide a salvação</td>
-                <td>Recompensas e galardões</td>
+                <td data-rotulo="Quem">Os salvos</td>
+                <td data-rotulo="Quando">No céu, depois do arrebatamento, durante a Grande Tribulação na Terra</td>
+                <td data-rotulo="Propósito">Avaliar a caminhada e as obras. Não decide a salvação</td>
+                <td data-rotulo="Resultado">Recompensas e galardões</td>
               </tr>
               <tr>
                 <th scope="row">Julgamento das Nações</th>
-                <td>As nações</td>
-                <td>Na Terra, depois da volta gloriosa e antes do Milênio</td>
-                <td>Manifestar a justiça de Cristo, separando ovelhas e bodes</td>
-                <td>Identifica quem entrará no Reino</td>
+                <td data-rotulo="Quem">As nações</td>
+                <td data-rotulo="Quando">Na Terra, depois da volta gloriosa e antes do Milênio</td>
+                <td data-rotulo="Propósito">Manifestar a justiça de Cristo, separando ovelhas e bodes</td>
+                <td data-rotulo="Resultado">Identifica quem entrará no Reino</td>
               </tr>
               <tr>
                 <th scope="row">Grande Trono Branco</th>
-                <td>Os demais mortos, ressuscitados</td>
-                <td>Depois do Milênio</td>
-                <td>Julgar cada um segundo suas obras, com os livros abertos</td>
-                <td>Quem não está no Livro da Vida é lançado no lago de fogo</td>
+                <td data-rotulo="Quem">Os demais mortos, ressuscitados</td>
+                <td data-rotulo="Quando">Depois do Milênio</td>
+                <td data-rotulo="Propósito">Julgar cada um segundo suas obras, com os livros abertos</td>
+                <td data-rotulo="Resultado">Quem não está no Livro da Vida é lançado no lago de fogo</td>
               </tr>
             </tbody>
           </table>

@@ -11,7 +11,8 @@ const classeFlag = (f: string) => {
   const t = f.toUpperCase();
   if (t.includes('CÉU')) return 'ceu';
   if (t.includes('TERRA')) return 'terra';
-  if (t.includes('JUÍZO')) return 'abismo';
+  // Juízo final = Grande Trono Branco, fora das camadas (Ap 20:11): branco, não a cor do abismo.
+  if (t.includes('JUÍZO')) return 'fora';
   return '';
 };
 const num = String(e.numero).padStart(2, '0');
