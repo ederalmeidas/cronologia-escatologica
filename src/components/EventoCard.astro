@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { linkBiblia } from '../lib/biblia';
+import { rotuloFonte } from '../data/fontes';
+
+interface Props { evento: CollectionEntry<'eventos'> }
+const { evento } = Astro.props;
+const e = evento.data;
+
+const classeFlag = (f: string) => {
+  const t = f.toUpperCase();
+  if (t.includes('CÉU')) return 'ceu';
+  if (t.includes('TERRA')) return 'terra';
+  if (t.includes('JUÍZO')) return 'abismo';
+  return '';
+};
+const num = String(e.numero).padStart(2, '0');
+---
+<article
+  class="painel evento revelar"
+  id={`evento-${num}`}
+  data-evento={e.numero}
+  data-cena={e.cena}
+  data-camada={e.camada}
+  data-capitulo={e.capitulo}
+  aria-labelledby={`titulo-${num}`}
+>
+  <span class="num mono">{num} / 11{e.local ? `  ·  ${e.local}` : ''}</span>
+  <h3 id={`titulo-${num}`}>{e.titulo}</h3>
+  <div class="flags">
+    {e.flags.map((f) => <span class={`flag mono ${classeFlag(f)}`}>{f}</span>)}
+  </div>
+  <div class="separador" aria-hidden="true"></div>
+  <p class="resumo">{e.resumo}</p>
+  <ul>{e.pontos.map((p) => <li>{p}</li>)}</ul>
+  {e.paralelo && <p class="aviso">{e.paralelo}</p>}
+  {e.nota && <p class="aviso">{e.nota}</p>}
+  <div>
+    <span class="bloco-rotulo mono">Escrituras</span>
+    <div class="refs">
+      {e.referencias.map((r) => (
+        <a href={linkBiblia(r)} target="_blank" rel="noopener">{r}</a>
+      ))}
+    </div>
+  </div>
+  <div>
+    <span class="bloco-rotulo mono">Fonte</span>
+    {e.fontes.map((f) => <p class="fonte">{rotuloFonte(f)}</p>)}
+  </div>
+</article>

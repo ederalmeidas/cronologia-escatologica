@@ -1,0 +1,218 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import EventoCard from '../components/EventoCard.astro';
+import Cena from '../components/scene/Cena';
+import { capitulos } from '../data/capitulos';
+import { fontes } from '../data/fontes';
+
+const eventos = (await getCollection('eventos')).sort((a, b) => a.data.numero - b.data.numero);
+const doCapitulo = (n: number) => eventos.filter((e) => e.data.capitulo === n);
+
+/** Quais camadas (céu, terra, abismo) acendem na navegação em cada cena. */
+const camadasDaCena: Record<string, string> = {
+  abertura: 'terra',
+  terra: 'terra',
+  arrebatamento: 'terra,ceu',
+  'sete-anos': 'ceu,terra',
+  volta: 'ceu,terra,abismo',
+  milenio: 'terra,abismo',
+  rebeliao: 'terra,abismo',
+  trono: 'abismo',
+  eterno: 'ceu,terra',
+};
+
+const titulo = 'Cronologia Escatológica — a visão pentecostal dos últimos tempos';
+const descricao =
+  'Os acontecimentos futuros segundo a Bíblia, na visão das Assembleias de Deus: pré-tribulacionista e pré-milenista, passo a passo, com as referências bíblicas.';
+---
+<Base titulo={titulo} descricao={descricao}>
+  <div class="cena" aria-hidden="true">
+    <Cena client:only="react" />
+  </div>
+
+  <header class="topo">
+    <div>
+      <h1>Cronologia Escatológica</h1>
+      <span class="linha mono">Assembleias de Deus — pré-trib. · pré-milenista</span>
+    </div>
+    <!-- Botão de som: aparece quando a trilha for escolhida (ver README). -->
+    <button class="som mono" type="button" hidden>Ativar som</button>
+  </header>
+
+  <ol class="camadas mono" aria-label="Camadas da história">
+    <li data-camada="ceu">+1 Céu</li>
+    <li data-camada="terra" data-ativa="true">0 Terra</li>
+    <li data-camada="abismo">−1 Abismo</li>
+  </ol>
+
+  <p class="progresso mono" aria-live="polite"><span data-progresso>Início</span></p>
+
+  <main>
+    <!-- Abertura -->
+    <section class="tela abertura" data-cena="abertura" data-camadas={camadasDaCena.abertura} data-rotulo="Início">
+      <div class="painel revelar visivel">
+        <span class="mono capitulo-titulo">O que a Bíblia diz que vem a seguir</span>
+        <h2>A história do fim, do começo ao para sempre</h2>
+        <p>
+          Onze acontecimentos, em sete capítulos, na visão das Assembleias de Deus: pentecostal, pré-tribulacionista e
+          pré-milenista. Cada passo traz as passagens bíblicas para você conferir.
+        </p>
+        <span class="rolar mono">Role para começar ↓</span>
+      </div>
+    </section>
+
+    <!-- Antes de começar: dois momentos -->
+    <section class="tela dois" data-cena="terra" data-camadas="ceu,terra" data-rotulo="Antes de começar">
+      <div class="grade">
+        <div class="cabeca revelar">
+          <span class="mono capitulo-titulo">Antes de começar</span>
+          <h2>Jesus volta em dois momentos diferentes</h2>
+        </div>
+        <div class="painel revelar">
+          <span class="mono flag ceu" style="align-self:flex-start">Evento 02</span>
+          <h3>Arrebatamento</h3>
+          <p>Cristo vem <strong>buscar</strong> sua Igreja e ela o encontra <strong>nos ares</strong>. Acontece antes da Grande Tribulação.</p>
+          <p class="fonte">Por isso a visão se chama <strong>pré-tribulacionista</strong>: o arrebatamento vem antes da Tribulação.</p>
+        </div>
+        <div class="painel revelar">
+          <span class="mono flag terra" style="align-self:flex-start">Evento 06</span>
+          <h3>Volta gloriosa</h3>
+          <p>Cristo volta <strong>com</strong> seus santos, visivelmente, <strong>à Terra</strong>. Acontece depois da Grande Tribulação e antes dos mil anos.</p>
+          <p class="fonte">Por isso a visão se chama <strong>pré-milenista</strong>: a volta de Cristo vem antes do Milênio.</p>
+        </div>
+      </div>
+    </section>
+
+    {capitulos.map((cap) => {
+      const lista = doCapitulo(cap.numero);
+      const primeira = lista[0]?.data.cena ?? 'terra';
+      const rotulo = `Capítulo ${cap.numero} de 7 · ${cap.titulo}`;
+
+      if (cap.numero === 3) {
+        const ceu = lista.filter((e) => e.data.camada === 'ceu');
+        const terra = lista.filter((e) => e.data.camada === 'terra');
+        return (
+          <section
+            class="tela simultaneo capitulo"
+            data-cena="sete-anos"
+            data-camadas={camadasDaCena['sete-anos']}
+            data-rotulo={rotulo}
+            aria-labelledby="cap-3"
+          >
+            <div class="grade">
+              <div class="cabeca revelar">
+                <span class="mono capitulo-titulo">Capítulo 3 de 7</span>
+                <h2 id="cap-3">{cap.titulo}</h2>
+                <p class="sub">Estes três acontecimentos são simultâneos, em lugares diferentes.</p>
+              </div>
+              <div class="coluna">
+                <span class="mono coluna-rotulo ceu">+1 No céu</span>
+                {ceu.map((e) => <EventoCard evento={e} />)}
+              </div>
+              <div class="coluna">
+                <span class="mono coluna-rotulo terra">0 Na Terra · ao mesmo tempo</span>
+                {terra.map((e) => <EventoCard evento={e} />)}
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      return (
+        <>
+          <section
+            class="tela capitulo"
+            data-cena={primeira}
+            data-camadas={camadasDaCena[primeira]}
+            data-rotulo={rotulo}
+            aria-labelledby={`cap-${cap.numero}`}
+          >
+            <div class="painel revelar">
+              <span class="mono capitulo-titulo">Capítulo {cap.numero} de 7</span>
+              <h2 id={`cap-${cap.numero}`}>{cap.titulo}</h2>
+              <p class="sub">{cap.subtitulo}</p>
+            </div>
+          </section>
+          {lista.map((e) => (
+            <section
+              class="tela"
+              data-cena={e.data.cena}
+              data-camadas={camadasDaCena[e.data.cena]}
+              data-evento={e.data.numero}
+              data-rotulo={`${rotulo} · ${String(e.data.numero).padStart(2, '0')} ${e.data.titulo}`}
+            >
+              <EventoCard evento={e} />
+            </section>
+          ))}
+        </>
+      );
+    })}
+
+    <!-- Os três julgamentos -->
+    <section class="tela julgamentos" data-cena="terra" data-camadas="ceu,terra,abismo" data-rotulo="Os três julgamentos">
+      <div class="painel revelar">
+        <span class="mono capitulo-titulo">Para não confundir</span>
+        <h2>Três julgamentos diferentes</h2>
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr><th scope="col">Julgamento</th><th scope="col">Quem</th><th scope="col">Quando</th><th scope="col">Propósito</th><th scope="col">Resultado</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Tribunal de Cristo</th>
+                <td>Os salvos</td>
+                <td>No céu, depois do arrebatamento, durante a Grande Tribulação na Terra</td>
+                <td>Avaliar a caminhada e as obras. Não decide a salvação</td>
+                <td>Recompensas e galardões</td>
+              </tr>
+              <tr>
+                <th scope="row">Julgamento das Nações</th>
+                <td>As nações</td>
+                <td>Na Terra, depois da volta gloriosa e antes do Milênio</td>
+                <td>Manifestar a justiça de Cristo, separando ovelhas e bodes</td>
+                <td>Identifica quem entrará no Reino</td>
+              </tr>
+              <tr>
+                <th scope="row">Grande Trono Branco</th>
+                <td>Os demais mortos, ressuscitados</td>
+                <td>Depois do Milênio</td>
+                <td>Julgar cada um segundo suas obras, com os livros abertos</td>
+                <td>Quem não está no Livro da Vida é lançado no lago de fogo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fonte mono">2Co 5:10 · Mt 25:31-46 · Ap 20:11-15</p>
+      </div>
+    </section>
+
+    <!-- Fontes -->
+    <section class="tela rodape" data-cena="eterno" data-camadas="ceu,terra" data-rotulo="Fontes">
+      <div class="painel revelar">
+        <h2>Fontes</h2>
+        <p>A Bíblia é a autoridade final. A sequência segue a interpretação assembleiana tradicional, a partir de:</p>
+        <ol>
+          {Object.entries(fontes)
+            .filter(([id]) => id !== 'df23')
+            .map(([id, f]) => (
+              <li>
+                {f.autor}. <em>{f.obra}</em>. {f.editora}{f.ano ? `, ${f.ano}` : ''}.
+                {id === 'df22' ? ' Capítulos XXII e XXIII.' : f.detalhe ? ` ${f.detalhe}.` : ''}
+              </li>
+            ))}
+        </ol>
+        <p>
+          As referências abrem a passagem na versão Almeida Revista e Corrigida (ARC). Comentários de pregadores e
+          teólogos só serão publicados com a obra, aula ou página identificada.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import { iniciarRolagem } from '../scripts/rolagem';
+    iniciarRolagem();
+  </script>
+</Base>
